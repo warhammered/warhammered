@@ -14,4 +14,4 @@ TypeScript · React · Next.js · Astro · Rust · Tauri · Python · Cloudflare
 
 ## Elsewhere
 
-[Portfolio](https://warhammered.github.io) · [CV](https://warhammered.github.io/vishan-dey-resume.pdf) · [LinkedIn](https://www.linkedin.com/in/vishandey) · [X](https://x.com/kaafi_zyada) · [bhaico.de](https://bhaico.de) · vishan@wyvemedia.com
+[Portfolio](https://vishan.wyvemedia.com) · [CV](https://vishan.wyvemedia.com/vishan-dey-resume.pdf) · [LinkedIn](https://www.linkedin.com/in/vishandey) · [X](https://x.com/kaafi_zyada) · [bhaico.de](https://bhaico.de) · vishan@wyvemedia.com

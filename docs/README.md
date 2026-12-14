@@ -19,7 +19,7 @@ A performance-first developer portfolio engineered with **Astro**, **Tailwind CS
 - **Styling:** [Tailwind CSS v4](https://tailwindcss.com) + Custom Glass Primitives
 - **Typography:** PT Serif & DM Sans
 - **Telemetry:** Real-time GitHub contributions chart & activity streaks
-- **Deployment:** [GitHub Pages](https://vishan.wyvemedia.com/) via GitHub Actions CI/CD
+- **Deployment:** [Cloudflare Pages](https://vishan.wyvemedia.com/) via the GitHub integration (every push to `main`)
 
 ---
 
