@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T11:02:06Z",
+  "generated_at": "2026-12-14T11:15:57Z",
   "window": "1 Jan \u2013 14 Dec 2026",
   "name": "Vishan Dey",
   "login": "warhammered",
@@ -9,13 +9,16 @@
   "role": "Full-stack engineer",
   "public_repos": 2,
   "x_followers": null,
-  "commits": 6890,
-  "prs": 319,
+  "commits": 6891,
+  "prs": 320,
   "stars": 1,
+  "star_repo_count": 67,
+  "own_repo_count": 43,
+  "org_repo_count": 24,
   "best_streak": 63,
   "current_streak": 38,
   "year": 2026,
-  "year_total": 7248,
+  "year_total": 7250,
   "days": [
     {
       "date": "2026-01-01",
@@ -1407,7 +1410,7 @@
     },
     {
       "date": "2026-12-14",
-      "contributionCount": 173
+      "contributionCount": 175
     }
   ],
   "languages": {
@@ -1465,7 +1468,7 @@
     "Batchfile": "#C1F12E"
   },
   "best_month": "December",
-  "best_month_count": 1699,
+  "best_month_count": 1701,
   "best_day": {
     "date": "2026-12-13",
     "weekday": "Sunday",

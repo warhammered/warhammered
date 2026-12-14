@@ -183,6 +183,9 @@ query ($from: DateTime!, $to: DateTime!) {
     avatarUrl(size: 240)
     createdAt
     repositories(privacy: PUBLIC) { totalCount }
+    organizations(first: 20) {
+      nodes { repositories(first: 100, ownerAffiliations: OWNER, affiliations: OWNER) { nodes { stargazerCount } } }
+    }
     contributionsCollection(from: $from, to: $to) {
       totalCommitContributions
       totalPullRequestContributions
@@ -192,6 +195,12 @@ query ($from: DateTime!, $to: DateTime!) {
         totalContributions
         weeks { contributionDays { date contributionCount } }
       }
+    }
+  }
+  everyRepo: repositoryOwner(login: "warhammered") {
+    repositories(first: 100, ownerAffiliations: OWNER) {
+      totalCount
+      nodes { name stargazerCount }
     }
   }
   owned: repositoryOwner(login: "warhammered") {
@@ -239,7 +248,14 @@ def fetch() -> dict:
     days = [d for week in coll["contributionCalendar"]["weeks"] for d in week["contributionDays"]]
     best, current = streaks(days)
     nodes = data["repos"]["repositories"]["nodes"]
-    stars = sum(n["stargazerCount"] for n in nodes)
+    every = data["everyRepo"]["repositories"]["nodes"]
+    org_repos = [
+        repo
+        for org in user["organizations"]["nodes"]
+        for repo in org["repositories"]["nodes"]
+    ]
+    star_repos = every + org_repos
+    stars = sum(r["stargazerCount"] for r in star_repos)
     stars_by_repo = {n["name"]: n["stargazerCount"] for n in nodes}
     lang_bytes: dict[str, int] = {}
     lang_colour: dict[str, str] = {}
@@ -288,6 +304,9 @@ def fetch() -> dict:
         "commits": coll["totalCommitContributions"],
         "prs": coll["totalPullRequestContributions"],
         "stars": stars,
+        "star_repo_count": len(star_repos),
+        "own_repo_count": len(every),
+        "org_repo_count": len(org_repos),
         "best_streak": best,
         "current_streak": current,
         "year": now.year,
@@ -379,10 +398,7 @@ def projects(f: dict[str, Font], data: dict, icons: dict[str, Path]) -> str:
         lines = f["body"].wrap(project["line"], 13.5, card_w - 32)[:2]
         for j, line in enumerate(lines):
             parts.append(text(f["body"], line, 13.5, cx + 16, cy + 66 + j * 19, MUTED))
-        stars = data.get("stars_by_repo", {}).get(project["repo"] or "", None)
         meta = [project["url"]]
-        if project["repo"]:
-            meta.append(f'{stars or 0} star' if (stars or 0) == 1 else f'{stars or 0} stars')
         parts.append(text(f["mono"], "  ·  ".join(meta), 10.5, cx + 16, cy + card_h - 16, MUTED, 0.4))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" role="img" aria-label="Projects">{"".join(parts)}</svg>'
 
@@ -503,12 +519,12 @@ def bento(f: dict[str, Font], data: dict, icons: dict[str, Path]) -> str:
     # busiest month / busiest day / stars
     cells = [
         ("BUSIEST MONTH", data["best_month"], f'{data["best_month_count"]:,} contributions'),
+        ("PULL REQUESTS", f'{data["prs"]:,}', "opened this year"),
         (
-            "BUSIEST DAY",
-            data["best_day"]["weekday"] if data["best_day"] else "—",
-            f'{data["best_day"]["count"]} on {data["best_day"]["date"][5:].replace("-", "/")}' if data["best_day"] else "",
+            "REPOSITORIES",
+            f'{data["star_repo_count"]}',
+            f'{data["own_repo_count"]} own, {data["org_repo_count"]} in orgs',
         ),
-        ("STARS EARNED", f'{data["stars"]:,}', "on public repos"),
     ]
     tile_w = (W - pad * 2 - gap * 2) / 3
     for i, (label, value, caption) in enumerate(cells):
@@ -524,13 +540,15 @@ def bento(f: dict[str, Font], data: dict, icons: dict[str, Path]) -> str:
     parts.append(text(f["body"], "by bytes across owned repositories", 11, pad + 132, y3 + 24, MUTED))
     total = sum(data["languages_bytes"].values()) or 1
     bar_x, bar_y, bar_w, bar_h = pad + 16, y3 + 36, W - pad * 2 - 32, 8
-    # one hue, five tints: the bar stays in his palette instead of a rainbow of brand colours
-    tints = ["#F2F1EE", "#B9B6AE", "#8E8B83", "#67655F", "#46443F"]
-    x = bar_x
+    tints = ["#EDE7D9", "#FACC15", "#6C86A8", "#5E8C61", "#B5766F"]
     top5 = list(data["languages_bytes"].items())[:5]
-    for i, (name, size) in enumerate(top5):
-        share = size / total
-        seg = bar_w * share
+    raw = [bar_w * size / total for _, size in top5]
+    MIN_SEG = 16.0
+    widths = [max(w, MIN_SEG) for w in raw]
+    scale = bar_w / sum(widths)
+    widths = [w * scale for w in widths]
+    x = bar_x
+    for i, seg in enumerate(widths):
         parts.append(f'<rect x="{x:.1f}" y="{bar_y}" width="{seg:.1f}" height="{bar_h}" fill="{tints[i]}"/>')
         x += seg
     legend_x = pad + 16
@@ -576,11 +594,10 @@ def main() -> None:
     fonts = {name: Font(path) for name, path in FONT_FILES.items()}
 
 
-    (HERE / "stats.svg").write_text(stats(fonts, data))
     (HERE / "bento.svg").write_text(bento(fonts, data, icons))
     (HERE / "projects.svg").write_text(projects(fonts, data, icons))
     (HERE / "activity.svg").write_text(activity(fonts, data))
-    print("wrote stats.svg bento.svg projects.svg activity.svg")
+    print("wrote bento.svg projects.svg activity.svg")
 
 
 if __name__ == "__main__":
