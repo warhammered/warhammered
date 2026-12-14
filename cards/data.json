@@ -1,20 +1,21 @@
 {
-  "generated_at": "2026-12-14T10:21:35Z",
+  "generated_at": "2026-12-14T11:02:06Z",
+  "window": "1 Jan \u2013 14 Dec 2026",
   "name": "Vishan Dey",
   "login": "warhammered",
   "avatar": "https://avatars.githubusercontent.com/u/61748695?s=240&u=fdde34867164b7682e369af6bb150d483e4ea9c3&v=4",
   "joined": "2020",
   "location": "Kolkata, India",
   "role": "Full-stack engineer",
-  "public_repos": 3,
+  "public_repos": 2,
   "x_followers": null,
-  "commits": 6886,
-  "prs": 316,
+  "commits": 6890,
+  "prs": 319,
   "stars": 1,
   "best_streak": 63,
   "current_streak": 38,
   "year": 2026,
-  "year_total": 7244,
+  "year_total": 7248,
   "days": [
     {
       "date": "2026-01-01",
@@ -1406,27 +1407,68 @@
     },
     {
       "date": "2026-12-14",
-      "contributionCount": 169
+      "contributionCount": 173
     }
   ],
   "languages": {
-    "warhammered.github.io": "Astro",
     "threebot": "TypeScript",
     "regravity": "Python",
-    "warhammered": "Astro",
-    "kilocode": "TypeScript",
-    "cline": "TypeScript",
-    "opencode": "Rust",
-    "openhands": "TypeScript"
+    "warhammered": "Python",
+    "kilocode": "TypeScript"
   },
   "stars_by_repo": {
-    "warhammered.github.io": 0,
     "threebot": 0,
     "regravity": 1,
     "warhammered": 0,
-    "kilocode": 0,
-    "cline": 0,
-    "opencode": 0,
-    "openhands": 0
+    "kilocode": 0
+  },
+  "languages_bytes": {
+    "TypeScript": 21908421,
+    "JavaScript": 5310782,
+    "Astro": 1500177,
+    "HTML": 1369195,
+    "Python": 791182,
+    "Rust": 742861,
+    "CSS": 192428,
+    "Dart": 145763,
+    "PLpgSQL": 105073,
+    "C++": 24695,
+    "CMake": 19799,
+    "Shell": 17837,
+    "PowerShell": 17780,
+    "Dockerfile": 10202,
+    "Swift": 2293,
+    "C": 1425,
+    "Batchfile": 404,
+    "Kotlin": 120,
+    "Objective-C": 38
+  },
+  "language_colours": {
+    "Python": "#3572A5",
+    "Dart": "#00B4AB",
+    "C++": "#f34b7d",
+    "CMake": "#DA3434",
+    "Swift": "#F05138",
+    "C": "#555555",
+    "HTML": "#e34c26",
+    "Kotlin": "#A97BFF",
+    "Objective-C": "#438eff",
+    "JavaScript": "#f1e05a",
+    "TypeScript": "#3178c6",
+    "CSS": "#663399",
+    "Dockerfile": "#384d54",
+    "PLpgSQL": "#336790",
+    "Astro": "#ff5a03",
+    "Rust": "#dea584",
+    "PowerShell": "#012456",
+    "Shell": "#89e051",
+    "Batchfile": "#C1F12E"
+  },
+  "best_month": "December",
+  "best_month_count": 1699,
+  "best_day": {
+    "date": "2026-12-13",
+    "weekday": "Sunday",
+    "count": 375
   }
 }

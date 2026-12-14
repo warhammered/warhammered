@@ -4,9 +4,12 @@ Three SVGs drawn from live GitHub data by `cards/cards.py`. Text is set as outli
 
 | Card | Content |
 | :--- | :--- |
-| `stats.svg` | Commits, pull requests, stars earned, best streak |
+| `stats.svg` | Commits and pull requests |
 | `projects.svg` | BhaiCode, Admium, Tunely, Regravity — mark, one line, domain, stars |
-| `activity.svg` | Heatmap of the year, current streak, best streak, year total |
+| `bento.svg` | 2026 in review: commits, best streak, busiest month, busiest day, stars, top languages by bytes, a week-per-cell strip |
+| `activity.svg` | Heatmap of the year, current streak, year total |
+
+No figure appears twice: the stats row keeps commits and pull requests, the bento owns stars, streaks and the busiest month and day. Every card prints the window it covers — `1 Jan – 14 Dec 2026` — so the two contribution figures reconcile: 6,890 commits, 7,248 contributions of all kinds including pull requests and issues.
 
 ## Refresh
 

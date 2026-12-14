@@ -194,9 +194,19 @@ query ($from: DateTime!, $to: DateTime!) {
       }
     }
   }
+  owned: repositoryOwner(login: "warhammered") {
+    repositories(first: 100, ownerAffiliations: OWNER, isFork: false) {
+      nodes { languages(first: 12, orderBy: { field: SIZE, direction: DESC }) { edges { size node { name color } } } }
+    }
+  }
   repos: repositoryOwner(login: "warhammered") {
     repositories(first: 100, privacy: PUBLIC, ownerAffiliations: OWNER) {
-      nodes { name stargazerCount isFork primaryLanguage { name } }
+      nodes {
+        name stargazerCount isFork primaryLanguage { name }
+        languages(first: 12, orderBy: { field: SIZE, direction: DESC }) {
+          edges { size node { name color } }
+        }
+      }
     }
   }
 }
@@ -231,13 +241,42 @@ def fetch() -> dict:
     nodes = data["repos"]["repositories"]["nodes"]
     stars = sum(n["stargazerCount"] for n in nodes)
     stars_by_repo = {n["name"]: n["stargazerCount"] for n in nodes}
+    lang_bytes: dict[str, int] = {}
+    lang_colour: dict[str, str] = {}
+    for owned in data["owned"]["repositories"]["nodes"]:
+        for edge in owned["languages"]["edges"]:
+            name = edge["node"]["name"]
+            lang_bytes[name] = lang_bytes.get(name, 0) + edge["size"]
+            lang_colour[name] = edge["node"]["color"] or "#8E8B83"
+
+    by_month: dict[str, int] = {}
+    for day in days:
+        by_month[day["date"][:7]] = by_month.get(day["date"][:7], 0) + day["contributionCount"]
+    best_month_key = max(by_month, key=by_month.get) if by_month else None
+    best_month = (
+        datetime.strptime(best_month_key + "-01", "%Y-%m-%d").strftime("%B") if best_month_key else ""
+    )
+    best_day_entry = max(days, key=lambda d: d["contributionCount"]) if days else None
+    best_day = (
+        {
+            "date": best_day_entry["date"],
+            "weekday": datetime.strptime(best_day_entry["date"], "%Y-%m-%d").strftime("%A"),
+            "count": best_day_entry["contributionCount"],
+        }
+        if best_day_entry
+        else None
+    )
     languages = {
         n["name"]: (n["primaryLanguage"] or {}).get("name")
         for n in data["repos"]["repositories"]["nodes"]
     }
     config = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
+    first = datetime.strptime(days[0]["date"], "%Y-%m-%d") if days else now
+    last = datetime.strptime(days[-1]["date"], "%Y-%m-%d") if days else now
+    window = f"{first.day} {first:%b} – {last.day} {last:%b} {last.year}"
     return {
         "generated_at": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "window": window,
         "name": config.get("display_name", user["name"] or user["login"]),
         "login": user["login"],
         "avatar": user["avatarUrl"],
@@ -256,6 +295,13 @@ def fetch() -> dict:
         "days": days,
         "languages": languages,
         "stars_by_repo": stars_by_repo,
+        "languages_bytes": dict(
+            sorted(lang_bytes.items(), key=lambda kv: kv[1], reverse=True)
+        ),
+        "language_colours": lang_colour,
+        "best_month": best_month,
+        "best_month_count": by_month.get(best_month_key, 0) if best_month_key else 0,
+        "best_day": best_day,
     }
 
 
@@ -281,8 +327,6 @@ def stats(f: dict[str, Font], data: dict) -> str:
     cells = [
         ("COMMITS", f'{data["commits"]:,}', "this year"),
         ("PULL REQUESTS", f'{data["prs"]:,}', "this year"),
-        ("STARS EARNED", f'{data["stars"]:,}', "public repos"),
-        ("BEST STREAK", f'{data["best_streak"]}', "days in a row"),
     ]
     parts = [f'<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="2" fill="{GROUND}" stroke="{EDGE}"/>']
     col = W / len(cells)
@@ -293,6 +337,7 @@ def stats(f: dict[str, Font], data: dict) -> str:
         parts.append(text(f["mono"], label, 10, x, 40, MUTED, 1.6))
         parts.append(text(f["bold"], value, 44, x, 88, INK, -1.2))
         parts.append(text(f["body"], sub, 13, x, 108, MUTED))
+    parts.append(right_text(f["mono"], data["window"], 9, W - 36, h - 16, MUTED, 0.8))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" role="img" aria-label="GitHub stats">{"".join(parts)}</svg>'
 
 
@@ -378,6 +423,7 @@ def activity(f: dict[str, Font], data: dict) -> str:
     parts = [f'<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="2" fill="{GROUND}" stroke="{EDGE}"/>']
     parts.append(text(f["mono"], "ACTIVITY", 10, 36, 30, MUTED, 1.8))
     parts.append(text(f["body"], f'{data["year_total"]:,} contributions in {data["year"]}', 15, 36, 52, INK))
+    parts.append(right_text(f["mono"], data["window"], 9, W - 36, 30, MUTED, 0.8))
 
     seen = set()
     for i, week in enumerate(weeks):
@@ -394,10 +440,7 @@ def activity(f: dict[str, Font], data: dict) -> str:
             y = grid_y + d.weekday() * step
             parts.append(f'<rect x="{x}" y="{y}" width="{cell}" height="{cell}" fill="{HEAT[bucket_of(day["contributionCount"])]}"/>')
 
-    stats_row = [
-        ("CURRENT STREAK", f'{data["current_streak"]} days'),
-        ("BEST STREAK", f'{data["best_streak"]} days'),
-    ]
+    stats_row = [("CURRENT STREAK", f'{data["current_streak"]} days')]
     for i, (label, value) in enumerate(stats_row):
         x = 36 + i * 200
         parts.append(text(f["mono"], label, 9, x, h - 44, MUTED, 1.4))
@@ -409,6 +452,113 @@ def activity(f: dict[str, Font], data: dict) -> str:
         parts.append(f'<rect x="{lx + i * 14}" y="{h - 32}" width="11" height="11" fill="{HEAT[i]}"/>')
     parts.append(text(f["mono"], "MORE", 9, lx + 5 * 14 + 8, h - 22, MUTED, 0.9))
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" role="img" aria-label="Contribution activity">{"".join(parts)}</svg>'
+
+
+
+def bento(f: dict[str, Font], data: dict, icons: dict[str, Path]) -> str:
+    pad, gap = 14, 10
+    cols = 4
+    col_w = (W - pad * 2 - gap * (cols - 1)) / cols
+
+    def block(x: float, y: float, w: float, h: float) -> str:
+        return (
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h}" rx="2" '
+            f'fill="{PANEL}" stroke="{EDGE}"/>'
+        )
+
+    row1, row2, row3, row4 = 100, 88, 96, 54
+    h = pad * 2 + row1 + row2 + row3 + row4 + gap * 3
+    y1 = pad
+    y2 = y1 + row1 + gap
+    y3 = y2 + row2 + gap
+    y4 = y3 + row3 + gap
+
+    parts = [f'<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="2" fill="{GROUND}" stroke="{EDGE}"/>']
+
+    # header: avatar, the year, the handle
+    hw = col_w * 2 + gap
+    parts.append(block(pad, y1, hw, row1))
+    parts.append(f'<clipPath id="bento-avatar"><circle cx="{pad + 22 + 21}" cy="{y1 + 50}" r="21"/></clipPath>')
+    parts.append(
+        f'<image href="{data_uri(icons["avatar"])}" x="{pad + 22}" y="{y1 + 29}" width="42" height="42" clip-path="url(#bento-avatar)"/>'
+    )
+    parts.append(text(f["bold"], str(data["year"]), 40, pad + 78, y1 + 62, INK, -1.6))
+    parts.append(text(f["mono"], f'@{data["login"]}', 10, pad + 80, y1 + 82, MUTED, 0.8))
+    parts.append(right_text(f["mono"], data["window"], 9, pad + hw - 16, y1 + 20, MUTED, 0.8))
+    parts.append(text(f["mono"], "YEAR IN REVIEW", 9, pad + 22, y1 + 20, MUTED, 1.8))
+
+    # commits
+    cx = pad + hw + gap
+    parts.append(block(cx, y1, col_w, row1))
+    parts.append(text(f["mono"], "COMMITS", 9, cx + 16, y1 + 26, MUTED, 1.6))
+    parts.append(text(f["bold"], f'{data["commits"]:,}', 34, cx + 16, y1 + 72, INK, -1.4))
+
+    # best streak
+    sx = cx + col_w + gap
+    parts.append(block(sx, y1, col_w, row1))
+    parts.append(text(f["mono"], "BEST STREAK", 9, sx + 16, y1 + 26, MUTED, 1.6))
+    parts.append(text(f["bold"], str(data["best_streak"]), 34, sx + 16, y1 + 72, INK, -1.4))
+    parts.append(text(f["body"], "days in a row", 11, sx + 16 + f["bold"].width(str(data["best_streak"]), 34, -1.4) + 8, y1 + 72, MUTED))
+
+    # busiest month / busiest day / stars
+    cells = [
+        ("BUSIEST MONTH", data["best_month"], f'{data["best_month_count"]:,} contributions'),
+        (
+            "BUSIEST DAY",
+            data["best_day"]["weekday"] if data["best_day"] else "—",
+            f'{data["best_day"]["count"]} on {data["best_day"]["date"][5:].replace("-", "/")}' if data["best_day"] else "",
+        ),
+        ("STARS EARNED", f'{data["stars"]:,}', "on public repos"),
+    ]
+    tile_w = (W - pad * 2 - gap * 2) / 3
+    for i, (label, value, caption) in enumerate(cells):
+        bx = pad + i * (tile_w + gap)
+        parts.append(block(bx, y2, tile_w, row2))
+        parts.append(text(f["mono"], label, 9, bx + 16, y2 + 26, MUTED, 1.6))
+        parts.append(text(f["bold"], value, 21, bx + 16, y2 + 58, INK, -0.6))
+        parts.append(text(f["body"], caption, 11, bx + 16, y2 + 76, MUTED))
+
+    # languages: one proportional bar, real byte counts, forks excluded
+    parts.append(block(pad, y3, W - pad * 2, row3))
+    parts.append(text(f["mono"], "TOP LANGUAGES", 9, pad + 16, y3 + 24, MUTED, 1.6))
+    parts.append(text(f["body"], "by bytes across owned repositories", 11, pad + 132, y3 + 24, MUTED))
+    total = sum(data["languages_bytes"].values()) or 1
+    bar_x, bar_y, bar_w, bar_h = pad + 16, y3 + 36, W - pad * 2 - 32, 8
+    # one hue, five tints: the bar stays in his palette instead of a rainbow of brand colours
+    tints = ["#F2F1EE", "#B9B6AE", "#8E8B83", "#67655F", "#46443F"]
+    x = bar_x
+    top5 = list(data["languages_bytes"].items())[:5]
+    for i, (name, size) in enumerate(top5):
+        share = size / total
+        seg = bar_w * share
+        parts.append(f'<rect x="{x:.1f}" y="{bar_y}" width="{seg:.1f}" height="{bar_h}" fill="{tints[i]}"/>')
+        x += seg
+    legend_x = pad + 16
+    step = (W - pad * 2 - 32) / len(top5)
+    for i, (name, size) in enumerate(top5):
+        share = 100 * size / total
+        lx = legend_x + i * step
+        parts.append(f'<rect x="{lx:.1f}" y="{y3 + 60}" width="7" height="7" fill="{tints[i]}"/>')
+        parts.append(text(f["mono"], f'{name} {share:.0f}%', 9.5, lx + 12, y3 + 67, MUTED, 0.3))
+
+    # one strip of the year, a week per cell
+    parts.append(block(pad, y4, W - pad * 2, row4))
+    parts.append(text(f["mono"], "EVERY WEEK", 9, pad + 16, y4 + 20, MUTED, 1.6))
+    weeks: dict[str, int] = {}
+    for day in data["days"]:
+        week_key = day["date"][:10]
+        weeks_key = datetime.strptime(day["date"], "%Y-%m-%d").strftime("%Y-%W")
+        weeks[weeks_key] = weeks.get(weeks_key, 0) + day["contributionCount"]
+    ordered = [weeks[k] for k in sorted(weeks)]
+    top_week = max(ordered) if ordered else 1
+    strip_x, strip_y, strip_h = pad + 100, y4 + 14, 26
+    cell_w = (W - pad * 2 - 116) / max(len(ordered), 1)
+    for i, count in enumerate(ordered):
+        level = HEAT[0] if count == 0 else HEAT[min(4, 1 + int((count / max(top_week, 1)) * 3.999))]
+        parts.append(
+            f'<rect x="{strip_x + i * cell_w:.1f}" y="{strip_y}" width="{max(cell_w - 1.5, 1):.1f}" height="{strip_h}" fill="{level}"/>'
+        )
+    return f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{h}" viewBox="0 0 {W} {h}" role="img" aria-label="2026 in review">{"".join(parts)}</svg>'
 
 
 def main() -> None:
@@ -427,9 +577,10 @@ def main() -> None:
 
 
     (HERE / "stats.svg").write_text(stats(fonts, data))
+    (HERE / "bento.svg").write_text(bento(fonts, data, icons))
     (HERE / "projects.svg").write_text(projects(fonts, data, icons))
     (HERE / "activity.svg").write_text(activity(fonts, data))
-    print("wrote stats.svg projects.svg activity.svg")
+    print("wrote stats.svg bento.svg projects.svg activity.svg")
 
 
 if __name__ == "__main__":
