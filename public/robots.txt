@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://vishan.wyvemedia.com/sitemap-index.xml
