@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="680" viewBox="150 8 730 678" fill="none">
+  <defs>
+    <linearGradient id="bodyGrad" x1="250" y1="180" x2="690" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FEFEFF"/>
+      <stop offset="0.55" stop-color="#F3EEFF"/>
+      <stop offset="1" stop-color="#E5D9FF"/>
+    </linearGradient>
+    <linearGradient id="earGrad" x1="160" y1="355" x2="280" y2="552" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFDFE"/>
+      <stop offset="1" stop-color="#E8DDFF"/>
+    </linearGradient>
+    <linearGradient id="visorGrad" x1="420" y1="228" x2="788" y2="580" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B0A12"/>
+      <stop offset="1" stop-color="#161126"/>
+    </linearGradient>
+    <linearGradient id="faceGrad" x1="455" y1="320" x2="780" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#F1E9FF"/>
+    </linearGradient>
+    <linearGradient id="visorStrokeGrad" x1="360" y1="240" x2="820" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#EBDDFF"/>
+      <stop offset="1" stop-color="#CDA9FF"/>
+    </linearGradient>
+  </defs>
+
+  <g>
+    <g id="antennae">
+      <path d="M 476 180 L 431 108 M 675 190 L 748 60" stroke="url(#bodyGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="431" cy="108" r="43" fill="url(#bodyGrad)"/>
+      <circle cx="748" cy="60" r="45" fill="url(#bodyGrad)"/>
+    </g>
+
+    <g id="shell">
+      <path d="M 224 353 C 252 262 341 204 459 178 C 526 154 596 151 661 176 C 725 194 771 225 804 276 C 848 320 871 372 870 420 C 869 507 812 570 733 591 C 669 607 638 643 603 662 C 572 680 535 679 547 646 C 559 614 535 609 505 624 C 466 644 419 685 376 684 C 334 683 314 663 333 630 C 352 595 349 588 306 580 C 260 573 218 552 199 520 C 171 475 172 405 224 353 Z" fill="url(#bodyGrad)"/>
+      <path d="M 328 333 C 377 250 467 207 566 202 C 660 197 729 223 771 265 C 711 240 657 234 603 237 C 486 237 395 287 359 378 C 351 359 341 345 328 333 Z" fill="url(#visorGrad)"/>
+      <path d="M 361 384 C 391 299 480 248 589 245 C 700 239 785 267 825 330 C 867 391 851 475 812 516 C 775 552 712 555 633 560 L 481 568 C 418 572 377 549 365 510 C 356 481 383 430 361 384 Z" fill="url(#visorGrad)" stroke="url(#visorStrokeGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 341 618 C 355 629 392 640 433 638 C 461 637 486 631 507 620" stroke="#D8C2FF" stroke-opacity="0.18" stroke-width="6" stroke-linecap="round"/>
+    </g>
+
+    <g id="earpiece">
+      <path d="M 218 356 C 268 322 307 355 319 416 C 335 482 305 542 266 547 C 225 552 190 517 182 468 C 175 418 191 376 218 356 Z" fill="url(#visorGrad)" stroke="#D9BEFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+      <ellipse cx="216" cy="443" rx="41" ry="88" fill="url(#earGrad)" transform="rotate(5 216 443)"/>
+    </g>
+
+    <g id="face">
+      <path d="M 459 323 L 545 390.5 L 459 458" stroke="url(#faceGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 589 458 L 651 458" stroke="url(#faceGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 694 339 C 705 328 719 323 739 323 C 766 323 780 338 780 356 C 780 376 761 390.5 733 390.5 C 761 390.5 784 405 784 426 C 784 446 766 458 739 458 C 720 458 706 452 695 441" stroke="url(#faceGrad)" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+  </g>
+</svg>
