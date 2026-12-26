@@ -5,7 +5,7 @@ Three SVGs drawn from live GitHub data by `cards/cards.py`. Text is set as outli
 | Card | Content |
 | :--- | :--- |
 | `stats.svg` | Commits and pull requests |
-| `projects.svg` | BhaiCode, Admium, Tunely, Regravity — mark, one line, domain, stars |
+| `projects.svg` | Wilo, Admium, Tunely, Threebot — mark, one line, domain |
 | `bento.svg` | 2026 in review: commits, best streak, busiest month, busiest day, stars, top languages by bytes, a week-per-cell strip |
 | `activity.svg` | Heatmap of the year, current streak, year total |
 
@@ -29,10 +29,10 @@ The avatar is fetched once into `cards/assets/` and cached. The four product mar
 
 | Card | Mark | Source |
 | :--- | :--- | :--- |
-| BhaiCode | robot | `bhaico.de/brand/favicon.svg` |
+| Wilo | robot head | `wilo.click/favicon-64.png` |
 | Admium | `a` + emerald dot | rebuilt from `admium-landing`'s `WordmarkLogo.tsx`: lowercase, extra-bold, `emerald-500` dot. The `#863bff` favicon and `public/logo.png` are both stale or placeholder |
 | Tunely | orange bars | drawn from the site's own mark. `tunely.wyvemedia.com` links `<link rel="icon" href="/logo.svg">` at a file that returns an empty 0-byte body, so the site's own tab is blank too — worth fixing there |
-| Regravity | gradient `R` | `regravity/assets/logo.png` in the public repo |
+| Threebot | agent face | `threebot.dev/welcome/img/favicon-32.png` |
 
 Fonts, both OFL and committed: DM Sans (400/500/700) for text, JetBrains Mono (500) for labels, Instrument Sans instanced at 700 for the Admium wordmark.
 
