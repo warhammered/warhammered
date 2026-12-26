@@ -49,32 +49,28 @@ W = 860
 
 PROJECTS = [
     {
-        "name": "BhaiCode",
-        "line": "AI development workspace: browser, desktop and mobile, agent-assisted edits.",
-        "url": "bhaico.de",
-        "repo": None,
-        "icon": "bhaicode.svg",
+        "name": "Wilo",
+        "line": "Your own AI coworker: researches, builds and automates across your tools.",
+        "url": "wilo.click",
+        "icon": "wilo.png",
     },
     {
         "name": "Admium",
         "line": "Marketing system across paid media, SEO, social and CRM, with approval gates.",
         "url": "admium.wyvemedia.com",
-        "repo": None,
         "wordmark": "a",
     },
     {
         "name": "Tunely",
         "line": "Playlist migration and mirroring between streaming services.",
         "url": "tunely.wyvemedia.com",
-        "repo": None,
         "icon": "tunely.svg",
     },
     {
-        "name": "Regravity",
-        "line": "Several Google Antigravity accounts as isolated profiles, no proxy.",
-        "url": "github.com/warhammered/regravity",
-        "repo": "regravity",
-        "icon": "regravity-56.png",
+        "name": "Threebot",
+        "line": "Open-source, self-hosted personal AI agents on T3 Code.",
+        "url": "threebot.dev",
+        "icon": "threebot.png",
     },
 ]
 
@@ -364,10 +360,9 @@ def projects(f: dict[str, Font], data: dict, icons: dict[str, Path]) -> str:
     pad, gap = 14, 12
     card_w = (W - pad * 2 - gap) / 2
     card_h = 138
-    h = pad * 2 + card_h * 2 + gap + 34
+    h = pad * 2 + card_h * 2 + gap
     parts = [f'<rect x="0.5" y="0.5" width="{W - 1}" height="{h - 1}" rx="2" fill="{GROUND}" stroke="{EDGE}"/>']
-    parts.append(text(f["mono"], "PROJECTS", 10, pad + 12, 24, MUTED, 1.8))
-    top = 34
+    top = pad
     for i, project in enumerate(PROJECTS):
         cx = pad + (i % 2) * (card_w + gap)
         cy = top + (i // 2) * (card_h + gap)
